@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - RED Team Agent</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        #reportArea {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--fg);
+            max-height: 500px;
+            overflow-y: auto;
+            display: none;
+        }
+        .report-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+        .loading-state {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: var(--accent);
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--accent-subtle);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body style="background: var(--bg); min-height: 100vh;">
+
+    <nav class="nav scrolled" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo"><span class="logo-icon">◉</span><span class="logo-text">RED</span></a>
+            <div class="nav-links">
+                <a href="demo.html" class="nav-link">Live Demo</a>
+                <a href="docs.html" class="nav-link">Documentation</a>
+                <a href="admin.html" class="nav-link active">Admin</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding-top: 120px; max-width: 800px;">
+        <div id="loginSection" class="feature-card" style="max-width: 450px; margin: 0 auto; box-shadow: var(--shadow-glow);">
+            <div class="nav-logo" style="margin-bottom: 2rem; justify-content: center;">
+                <span class="logo-icon" style="font-size: 2.5rem;">◉</span>
+                <span class="logo-text" style="font-size: 2rem; font-weight: 700;">RED</span>
+            </div>
+            <h1 style="font-size: 1.25rem; text-align: center; margin-bottom: 1.5rem;">Admin Access</h1>
+
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" class="config-input" value="admin">
+            </div>
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+                <label>Password</label>
+                <input type="password" id="password" class="config-input" value="redteam123">
+            </div>
+            <div style="font-size: 0.75rem; color: var(--fg-muted); margin-bottom: 1rem; font-family: var(--font-mono);">Default: admin / redteam123</div>
+            <div id="loginError" style="display:none; color: var(--critical); font-size: 0.85rem; margin-bottom: 1rem;"></div>
+            <button onclick="login()" class="btn btn-primary btn-block">Authenticate</button>
+        </div>
+
+        <div id="adminSection" style="display:none;">
+            <div class="feature-card" style="box-shadow: var(--shadow-glow); margin-bottom: 2rem;">
+                <h1 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--accent);">AI Vulnerability Scanner</h1>
+                <p style="color: var(--fg-muted); margin-bottom: 1.5rem;">Analyze a live website for critical security flaws using autonomous agents.</p>
+
+                <div class="form-group">
+                    <label>Target URL to Scan</label>
+                    <input type="text" id="targetUrl" class="config-input" placeholder="https://example.com" style="margin-bottom: 1rem;">
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button id="scanBtn" onclick="runScan()" class="btn btn-primary" style="flex: 2;">Execute Scan</button>
+                    <button onclick="logout()" class="btn btn-secondary" style="flex: 1;">Logout</button>
+                </div>
+            </div>
+
+            <div id="loadingState" class="loading-state">
+                <div class="spinner"></div>
+                <p>AUTONOMOUS AGENT ACTIVE: Discovering attack surface and analyzing HTML/API structures...</p>
+            </div>
+
+            <div id="reportArea"></div>
+
+            <div id="reportActions" class="report-actions">
+                <button onclick="copyReport()" class="btn btn-secondary" style="flex: 1;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    Copy Report
+                </button>
+                <button onclick="downloadReport()" class="btn btn-primary" style="flex: 1;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Download PDF Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Point at the backend API (works from any static server)
+        const API_BASE = "http://localhost:5000";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let token = localStorage.getItem('red_token');
+            if(token) {
+                document.getElementById('loginSection').style.display='none';
+                document.getElementById('adminSection').style.display='block';
+            }
+        });
+
+        async function login() {
+            const errEl = document.getElementById('loginError');
+            errEl.style.display = 'none';
+            try {
+                const res = await fetch(API_BASE + '/api/auth/login', {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({username:document.getElementById('username').value, password:document.getElementById('password').value})
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    localStorage.setItem('red_token', data.token);
+                    showDashboard();
+                } else {
+                    errEl.textContent = data.error || 'Login failed';
+                    errEl.style.display = 'block';
+                }
+            } catch(e) {
+                errEl.textContent = 'Cannot reach backend at ' + API_BASE + ' — is it running? (npm start in backend/)';
+                errEl.style.display = 'block';
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('loginSection').style.display='none';
+            document.getElementById('adminSection').style.display='block';
+        }
+
+        function logout() {
+            localStorage.removeItem('red_token');
+            document.getElementById('adminSection').style.display='none';
+            document.getElementById('loginSection').style.display='block';
+            document.getElementById('reportArea').style.display='none';
+            document.getElementById('reportActions').style.display='none';
+        }
+
+        async function runScan() {
+            const targetUrl = document.getElementById('targetUrl').value;
+            if(!targetUrl) return alert("Please enter a target URL");
+
+            const scanBtn = document.getElementById('scanBtn');
+            const loadingState = document.getElementById('loadingState');
+            const reportArea = document.getElementById('reportArea');
+            const reportActions = document.getElementById('reportActions');
+
+            scanBtn.disabled = true;
+            loadingState.style.display = 'block';
+            reportArea.style.display = 'none';
+            reportActions.style.display = 'none';
+            reportArea.innerHTML = '';
+
+            try {
+                const res = await fetch(API_BASE + '/api/agent/scan', {
+                    method:'POST',
+                    headers:{
+                        'Content-Type':'application/json',
+                        'Authorization':'Bearer '+localStorage.getItem('red_token')
+                    },
+                    body:JSON.stringify({ targetUrl })
+                });
+                const data = await res.json();
+
+                loadingState.style.display = 'none';
+                scanBtn.disabled = false;
+
+                if(data.report) {
+                    reportArea.style.display = 'block';
+                    reportActions.style.display = 'flex';
+                    // Format bold text and lists slightly better for display
+                    const formatted = data.report.replace(/\*\*(.*?)\*\*/g, '<b style="color:var(--accent)">$1</b>')
+                                               .replace(/\n/g, '<br>');
+                    reportArea.innerHTML = `<h3 style="color:var(--accent); margin-bottom:1rem;">FINAL SECURITY REPORT - ${new URL(targetUrl).hostname}</h3>` + formatted;
+                } else {
+                    alert(data.error || "Scan failed without an error message.");
+                }
+            } catch(e) {
+                loadingState.style.display = 'none';
+                scanBtn.disabled = false;
+                alert("Error connecting to agent: " + e.message);
+            }
+        }
+
+        function copyReport() {
+            const text = document.getElementById('reportArea').innerText;
+            navigator.clipboard.writeText(text);
+            alert("Report copied to clipboard.");
+        }
+
+        function downloadReport() {
+            const text = document.getElementById('reportArea').innerText;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `RED_Team_Report_${new Date().getTime()}.txt`;
+            a.click();
+        }
+    </script>
+</body>
+</html>

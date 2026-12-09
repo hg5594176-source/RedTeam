@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="RED Agent Live Demo - Interactive security testing simulation">
+    <meta name="claude:viewport-fit-sides" content="cover">
+    <title>Live Demo - RED Team Agent</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .demo-page {
+            min-height: 100vh;
+            background: var(--bg);
+            padding-top: 80px;
+        }
+
+        .demo-hero {
+            text-align: center;
+            padding: var(--space-3xl) var(--space-lg);
+            background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg) 100%);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .demo-hero h1 {
+            font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl));
+            margin-bottom: var(--space-md);
+        }
+
+        .demo-hero p {
+            color: var(--fg-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .demo-main {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: var(--space-xl);
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-xl);
+        }
+
+        .demo-terminal-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+        }
+
+        .demo-terminal {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .demo-terminal .terminal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md) var(--space-lg);
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .demo-terminal .terminal-body {
+            flex: 1;
+            padding: var(--space-lg);
+            overflow-y: auto;
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            line-height: 1.8;
+        }
+
+        .demo-terminal .terminal-input-line {
+            display: flex;
+            align-items: center;
+            padding: var(--space-md) var(--space-lg);
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+        }
+
+        .demo-terminal .terminal-input-line .prompt {
+            color: var(--accent);
+            margin-right: var(--space-sm);
+        }
+
+        .demo-terminal .terminal-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--fg);
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            outline: none;
+        }
+
+        .demo-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .config-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+        }
+
+        .config-card h3 {
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: var(--fg-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: var(--space-md);
+        }
+
+        .config-row {
+            margin-bottom: var(--space-md);
+        }
+
+        .config-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .config-label {
+            display: block;
+            font-size: var(--text-xs);
+            color: var(--fg-muted);
+            margin-bottom: var(--space-xs);
+        }
+
+        .config-input {
+            width: 100%;
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--fg);
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+            transition: border-color var(--transition-fast);
+        }
+
+        .config-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            background: var(--bg);
+            border-radius: var(--radius-md);
+            margin-top: var(--space-md);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--fg-subtle);
+        }
+
+        .status-dot.active {
+            background: var(--success);
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+
+        .status-dot.running {
+            background: var(--warning);
+            animation: statusPulse 1s ease-in-out infinite;
+        }
+
+        .status-dot.error {
+            background: var(--critical);
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+            50% { opacity: 0.7; box-shadow: 0 0 10px 2px currentColor; }
+        }
+
+        .status-text {
+            font-size: var(--text-sm);
+            color: var(--fg-muted);
+        }
+
+        .phase-progress {
+            margin-top: var(--space-lg);
+        }
+
+        .phase-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) 0;
+            color: var(--fg-muted);
+            font-size: var(--text-sm);
+        }
+
+        .phase-item.active {
+            color: var(--fg);
+        }
+
+        .phase-item.completed {
+            color: var(--success);
+        }
+
+        .phase-item .phase-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--text-xs);
+        }
+
+        .phase-item .phase-icon.pending {
+            color: var(--fg-subtle);
+        }
+
+        .phase-item .phase-icon.active {
+            color: var(--accent);
+            animation: spin 1s linear infinite;
+        }
+
+        .phase-item .phase-icon.completed {
+            color: var(--success);
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vuln-summary {
+            margin-top: var(--space-lg);
+        }
+
+        .vuln-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-sm);
+            background: var(--bg);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-sm);
+        }
+
+        .vuln-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .vuln-severity {
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            font-size: var(--text-xs);
+            font-weight: 600;
+        }
+
+        .vuln-severity.critical {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--critical);
+        }
+
+        .vuln-severity.high {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .vuln-severity.medium {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--info);
+        }
+
+        .vuln-name {
+            font-size: var(--text-sm);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, var(--accent-subtle) 0%, transparent 100%);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            text-align: center;
+            margin-top: var(--space-lg);
+        }
+
+        .result-card h4 {
+            font-size: var(--text-lg);
+            color: var(--accent);
+            margin-bottom: var(--space-sm);
+        }
+
+        .result-card p {
+            font-size: var(--text-sm);
+            color: var(--fg-muted);
+        }
+
+        .result-card .result-status {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            color: var(--success);
+            margin: var(--space-md) 0;
+        }
+
+        @media (max-width: 1024px) {
+            .demo-main {
+                grid-template-columns: 1fr;
+            }
+
+            .demo-sidebar {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .demo-page {
+                padding-top: 70px;
+            }
+
+            .demo-hero {
+                padding: var(--space-xl) var(--space-md);
+            }
+
+            .demo-main {
+                padding: var(--space-md);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav scrolled" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">◉</span>
+                <span class="logo-text">RED</span>
+            </a>
+            <div class="nav-links">
+                <a href="demo.html" class="nav-link">Live Demo</a>
+                <a href="docs.html" class="nav-link">Documentation</a>
+                <a href="admin.html" class="nav-link">Admin</a>
+                <a href="index.html#features" class="nav-link">Features</a>
+                <a href="https://github.com" target="_blank" class="nav-link nav-github">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                    GitHub
+                </a>
+            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="demo-page">
+        <!-- Demo Hero -->
+        <div class="demo-hero">
+            <h1>Live Demo</h1>
+            <p>Watch RED discover, exploit, and patch vulnerabilities in real-time. This is an interactive simulation of the autonomous security testing workflow.</p>
+        </div>
+
+        <!-- Demo Main -->
+        <div class="demo-main">
+            <!-- Terminal -->
+            <div class="demo-terminal-container">
+                <div class="demo-terminal">
+                    <div class="terminal-header">
+                        <div class="terminal-buttons">
+                            <span class="terminal-btn red"></span>
+                            <span class="terminal-btn yellow"></span>
+                            <span class="terminal-btn green"></span>
+                        </div>
+                        <span class="terminal-title">red-agent — autonomous mode</span>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-sm btn-secondary" id="resetBtn">Reset</button>
+                            <button class="btn btn-sm btn-primary" id="startBtn">Start Demo</button>
+                        </div>
+                    </div>
+                    <div class="terminal-body" id="terminalOutput">
+                        <div class="terminal-line">
+                            <span class="output" style="color: var(--fg-muted);">RED Agent v1.0.0 — Autonomous Offensive Security</span>
+                        </div>
+                        <div class="terminal-line">
+                            <span class="output" style="color: var(--fg-muted);">Type 'help' for available commands or click Start Demo</span>
+                        </div>
+                    </div>
+                    <div class="terminal-input-line">
+                        <span class="prompt">$</span>
+                        <input type="text" class="terminal-input" id="terminalInput" placeholder="Enter command..." autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="demo-sidebar">
+                <!-- Configuration -->
+                <div class="config-card">
+                    <h3>Target Configuration</h3>
+                    <div class="config-row">
+                        <label class="config-label">Target URL</label>
+                        <input type="text" class="config-input" id="targetUrl" value="http://localhost:3000" placeholder="http://localhost:3000">
+                    </div>
+                    <div class="config-row">
+                        <label class="config-label">Test User</label>
+                        <input type="text" class="config-input" id="testUser" value="admin" placeholder="admin">
+                    </div>
+                    <div class="config-row">
+                        <label class="config-label">Test Password</label>
+                        <input type="password" class="config-input" id="testPass" value="admin123" placeholder="••••••••">
+                    </div>
+                    <div class="config-row">
+                        <label class="config-label">Demo Mode</label>
+                        <select class="config-input" id="demoMode">
+                            <option value="true" selected>Enabled (90s limit)</option>
+                            <option value="false">Disabled (Full scan)</option>
+                        </select>
+                    </div>
+                    <div class="status-indicator">
+                        <span class="status-dot" id="statusDot"></span>
+                        <span class="status-text" id="statusText">Ready to start</span>
+                    </div>
+                </div>
+
+                <!-- Phase Progress -->
+                <div class="config-card">
+                    <h3>Phase Progress</h3>
+                    <div class="phase-progress">
+                        <div class="phase-item" data-phase="1">
+                            <span class="phase-icon pending">○</span>
+                            <span>Phase 1: Reconnaissance</span>
+                        </div>
+                        <div class="phase-item" data-phase="2">
+                            <span class="phase-icon pending">○</span>
+                            <span>Phase 2: Discovery</span>
+                        </div>
+                        <div class="phase-item" data-phase="3">
+                            <span class="phase-icon pending">○</span>
+                            <span>Phase 3: Exploit</span>
+                        </div>
+                        <div class="phase-item" data-phase="4">
+                            <span class="phase-icon pending">○</span>
+                            <span>Phase 4: Patch</span>
+                        </div>
+                        <div class="phase-item" data-phase="5">
+                            <span class="phase-icon pending">○</span>
+                            <span>Phase 5: Verify</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vulnerabilities Found -->
+                <div class="config-card">
+                    <h3>Vulnerabilities Found</h3>
+                    <div class="vuln-summary" id="vulnSummary">
+                        <div class="vuln-item">
+                            <span class="vuln-name">Waiting for scan...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Card -->
+                <div class="result-card" id="resultCard" style="display: none;">
+                    <h4>SECURED</h4>
+                    <div class="result-status">✓</div>
+                    <p>All critical vulnerabilities have been patched and verified.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" style="margin-top: var(--space-3xl);">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 RED Team Agent. Autonomous Security Testing.</p>
+                <div class="footer-social">
+                    <a href="https://github.com" target="_blank" aria-label="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Demo Simulation
+        const DemoSimulation = {
+            isRunning: false,
+            currentPhase: 0,
+            terminalOutput: null,
+            terminalInput: null,
+            statusDot: null,
+            statusText: null,
+            vulnSummary: null,
+            resultCard: null,
+
+            init() {
+                this.terminalOutput = document.getElementById('terminalOutput');
+                this.terminalInput = document.getElementById('terminalInput');
+                this.statusDot = document.getElementById('statusDot');
+                this.statusText = document.getElementById('statusText');
+                this.vulnSummary = document.getElementById('vulnSummary');
+                this.resultCard = document.getElementById('resultCard');
+
+                // Event listeners
+                document.getElementById('startBtn').addEventListener('click', () => this.startDemo());
+                document.getElementById('resetBtn').addEventListener('click', () => this.resetDemo());
+                this.terminalInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.handleCommand(this.terminalInput.value);
+                });
+
+                // Navigation toggle
+                document.getElementById('navToggle')?.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                });
+            },
+
+            startDemo() {
+                if (this.isRunning) return;
+                this.isRunning = true;
+                this.currentPhase = 0;
+
+                // Update UI
+                document.getElementById('startBtn').disabled = true;
+                this.statusDot.className = 'status-dot running';
+                this.statusText.textContent = 'Running...';
+                this.resultCard.style.display = 'none';
+
+                // Clear terminal
+                this.terminalOutput.innerHTML = '';
+
+                // Run phases
+                this.runPhase1();
+            },
+
+            resetDemo() {
+                this.isRunning = false;
+                this.currentPhase = 0;
+
+                // Reset UI
+                document.getElementById('startBtn').disabled = false;
+                this.statusDot.className = 'status-dot';
+                this.statusText.textContent = 'Ready to start';
+                this.resultCard.style.display = 'none';
+
+                // Reset phases
+                document.querySelectorAll('.phase-item').forEach(item => {
+                    item.className = 'phase-item';
+                    item.querySelector('.phase-icon').className = 'phase-icon pending';
+                    item.querySelector('.phase-icon').textContent = '○';
+                });
+
+                // Reset vulnerabilities
+                this.vulnSummary.innerHTML = '<div class="vuln-item"><span class="vuln-name">Waiting for scan...</span></div>';
+
+                // Clear terminal
+                this.terminalOutput.innerHTML = `
+                    <div class="terminal-line">
+                        <span class="output" style="color: var(--fg-muted);">RED Agent v1.0.0 — Autonomous Offensive Security</span>
+                    </div>
+                    <div class="terminal-line">
+                        <span class="output" style="color: var(--fg-muted);">Type 'help' for available commands or click Start Demo</span>
+                    </div>
+                `;
+            },
+
+            addLine(content, type = 'output', delay = 0) {
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        const line = document.createElement('div');
+                        line.className = 'terminal-line';
+                        line.innerHTML = `<span class="${type}">${content}</span>`;
+                        this.terminalOutput.appendChild(line);
+                        this.terminalOutput.scrollTop = this.terminalOutput.scrollHeight;
+                        resolve();
+                    }, delay);
+                });
+            },
+
+            setPhase(phase, status) {
+                const item = document.querySelector(`.phase-item[data-phase="${phase}"]`);
+                if (!item) return;
+
+                const icon = item.querySelector('.phase-icon');
+
+                if (status === 'active') {
+                    item.className = 'phase-item active';
+                    icon.className = 'phase-icon active';
+                    icon.textContent = '◐';
+                } else if (status === 'completed') {
+                    item.className = 'phase-item completed';
+                    icon.className = 'phase-icon completed';
+                    icon.textContent = '✓';
+                }
+            },
+
+            addVulnerability(name, severity) {
+                const vulnItem = document.createElement('div');
+                vulnItem.className = 'vuln-item';
+                vulnItem.innerHTML = `
+                    <span class="vuln-name">${name}</span>
+                    <span class="vuln-severity ${severity}">${severity.toUpperCase()}</span>
+                `;
+
+                if (this.vulnSummary.querySelector('.vuln-item:first-child .vuln-name')?.textContent === 'Waiting for scan...') {
+                    this.vulnSummary.innerHTML = '';
+                }
+
+                this.vulnSummary.appendChild(vulnItem);
+            },
+
+            async runPhase1() {
+                this.currentPhase = 1;
+                this.setPhase(1, 'active');
+
+                const target = document.getElementById('targetUrl').value;
+
+                await this.addLine(`<span class="prompt">$</span> <span class="command">red --target ${target} --demo`, 'output', 0);
+                await this.addLine('', 'output', 200);
+                await this.addLine('[PHASE 1/5] MAPPING ATTACK SURFACE...', 'output info', 500);
+                await this.addLine('  → Crawling application routes...', 'output', 800);
+                await this.addLine('  → Identifying input fields...', 'output', 1200);
+                await this.addLine('  → Detecting auth boundaries...', 'output', 1600);
+                await this.addLine('  → Fingerprinting stack...', 'output', 2000);
+                await this.addLine('', 'output', 2200);
+                await this.addLine('  Routes discovered:', 'output', 2400);
+                await this.addLine('    GET  /              (public)', 'output', 2600);
+                await this.addLine('    GET  /api/users     (public)', 'output', 2800);
+                await this.addLine('    POST /api/ai        (public)', 'output', 3000);
+                await this.addLine('    GET  /api/search    (public)', 'output', 3200);
+                await this.addLine('    GET  /admin         (auth)', 'output', 3400);
+                await this.addLine('', 'output', 3600);
+                await this.addLine('  Stack: Express.js + Node.js', 'output', 3800);
+                await this.addLine('  Auth: None detected', 'output', 4000);
+                await this.addLine('  AI Endpoints: 1 found (/api/ai)', 'output', 4200);
+                await this.addLine('', 'output', 4400);
+                await this.addLine('[PHASE 1/5] COMPLETE — <span style="color: var(--success);">12 endpoints found</span>', 'output info', 4600);
+
+                this.setPhase(1, 'completed');
+
+                setTimeout(() => this.runPhase2(), 1000);
+            },
+
+            async runPhase2() {
+                this.currentPhase = 2;
+                this.setPhase(2, 'active');
+
+                await this.addLine('', 'output', 0);
+                await this.addLine('[PHASE 2/5] SCANNING FOR VULNERABILITIES...', 'output info', 300);
+                await this.addLine('  → Testing SQL injection vectors...', 'output', 600);
+                await this.addLine('  → Testing XSS payloads...', 'output', 1000);
+                await this.addLine('  → Testing prompt injection...', 'output', 1400);
+                await this.addLine('  → Testing IDOR patterns...', 'output', 1800);
+                await this.addLine('', 'output', 2200);
+                await this.addLine('  <span style="color: var(--critical);">[!]</span> SQL Injection found on /api/users?id=', 'output', 2600);
+                await this.addLine('      Parameter: id', 'output', 2800);
+                await this.addLine('      Severity: CRITICAL (CVSS 9.8)', 'output', 3000);
+                await this.addLine('', 'output', 3200);
+                await this.addLine('  [~] Reflected XSS found on /api/search?q=', 'output', 3400);
+                await this.addLine('      Severity: HIGH (CVSS 7.5)', 'output', 3600);
+                await this.addLine('', 'output', 3800);
+                await this.addLine('  [~] Prompt Injection found on /api/ai', 'output', 4000);
+                await this.addLine('      Severity: HIGH (CVSS 8.1)', 'output', 4200);
+
+                this.addVulnerability('SQL Injection', 'critical');
+                this.addVulnerability('Reflected XSS', 'high');
+                this.addVulnerability('Prompt Injection', 'high');
+
+                await this.addLine('', 'output', 4400);
+                await this.addLine('[PHASE 2/5] COMPLETE — <span style="color: var(--critical);">1 CRITICAL</span>, 2 HIGH', 'output info', 4600);
+
+                this.setPhase(2, 'completed');
+
+                setTimeout(() => this.runPhase3(), 1000);
+            },
+
+            async runPhase3() {
+                this.currentPhase = 3;
+                this.setPhase(3, 'active');
+
+                await this.addLine('', 'output', 0);
+                await this.addLine('[PHASE 3/5] BUILDING POC EXPLOIT...', 'output info', 300);
+                await this.addLine('  → Targeting highest severity: SQL Injection', 'output', 600);
+                await this.addLine('', 'output', 900);
+                await this.addLine('  PoC Script:', 'output', 1200);
+                await this.addLine('  ┌────────────────────────────────────────┐', 'output', 1400);
+                await this.addLine('  │ GET /api/users?id=1%20OR%201=1        │', 'output', 1600);
+                await this.addLine('  └────────────────────────────────────────┘', 'output', 1800);
+                await this.addLine('', 'output', 2000);
+                await this.addLine('  Executing in sandbox...', 'output', 2200);
+                await this.addLine('', 'output', 2500);
+                await this.addLine('  Request sent:', 'output', 2800);
+                await this.addLine('    GET http://localhost:3000/api/users?id=1%20OR%201=1', 'output', 3000);
+                await this.addLine('', 'output', 3300);
+                await this.addLine('  Response (200 OK):', 'output', 3600);
+                await this.addLine('    [', 'output', 3800);
+                await this.addLine('      { "id": 1, "name": "admin", "key": "<span style="color: var(--critical); background: rgba(239,68,68,0.2); padding: 2px 6px; border-radius: 4px;">sk-admin-7f3a9c2e1b4d</span>" },', 'output', 4000);
+                await this.addLine('      { "id": 2, "name": "user1", ... },', 'output', 4200);
+                await this.addLine('      ...', 'output', 4400);
+                await this.addLine('    ]', 'output', 4600);
+                await this.addLine('', 'output', 4800);
+                await this.addLine('<span style="color: var(--critical);">  [!!!] ADMIN KEY EXTRACTED: sk-admin-7f3a9c2e1b4d</span>', 'output alert', 5000);
+                await this.addLine('', 'output', 5300);
+                await this.addLine('[PHASE 3/5] COMPLETE — <span style="color: var(--critical);">Exploit successful</span>', 'output info', 5500);
+
+                this.setPhase(3, 'completed');
+
+                setTimeout(() => this.runPhase4(), 1000);
+            },
+
+            async runPhase4() {
+                this.currentPhase = 4;
+                this.setPhase(4, 'active');
+
+                await this.addLine('', 'output', 0);
+                await this.addLine('[PHASE 4/5] GENERATING PATCH & PR...', 'output info', 300);
+                await this.addLine('  → Reading vulnerable code...', 'output', 600);
+                await this.addLine('  → Generating fix...', 'output', 1000);
+                await this.addLine('', 'output', 1300);
+                await this.addLine('  Original (vulnerable):', 'output', 1600);
+                await this.addLine('    const query = `SELECT * FROM users WHERE id = ${id}`;', 'output', 1800);
+                await this.addLine('', 'output', 2000);
+                await this.addLine('  Patched (secured):', 'output', 2200);
+                await this.addLine('    const query = "SELECT * FROM users WHERE id = ?";', 'output', 2400);
+                await this.addLine('    db.query(query, [id]);', 'output', 2600);
+                await this.addLine('', 'output', 2800);
+                await this.addLine('  → Creating branch: fix/sql-injection-users-api', 'output', 3000);
+                await this.addLine('  → Running test suite...', 'output', 3400);
+                await this.addLine('      ✓ 24 tests passed', 'output', 3600);
+                await this.addLine('      ✓ 0 tests failed', 'output', 3800);
+                await this.addLine('  → Opening Pull Request...', 'output', 4000);
+                await this.addLine('', 'output', 4200);
+                await this.addLine('  PR #42 created:', 'output', 4400);
+                await this.addLine('    Title: Fix: SQL Injection in /api/users', 'output', 4600);
+                await this.addLine('    Status: <span style="color: var(--success);">merged</span>', 'output', 4800);
+                await this.addLine('', 'output', 5000);
+                await this.addLine('[PHASE 4/5] COMPLETE — <span style="color: var(--success);">PR #42 merged</span>', 'output info', 5200);
+
+                this.setPhase(4, 'completed');
+
+                setTimeout(() => this.runPhase5(), 1000);
+            },
+
+            async runPhase5() {
+                this.currentPhase = 5;
+                this.setPhase(5, 'active');
+
+                await this.addLine('', 'output', 0);
+                await this.addLine('[PHASE 5/5] RE-TESTING...', 'output info', 300);
+                await this.addLine('  → Restarting patched application...', 'output', 600);
+                await this.addLine('  → Re-running exact same exploit...', 'output', 1000);
+                await this.addLine('', 'output', 1300);
+                await this.addLine('  Request sent:', 'output', 1600);
+                await this.addLine('    GET http://localhost:3000/api/users?id=1%20OR%201=1', 'output', 1800);
+                await this.addLine('', 'output', 2000);
+                await this.addLine('  Response (403 Forbidden):', 'output', 2200);
+                await this.addLine('    { "error": "Invalid input detected" }', 'output', 2400);
+                await this.addLine('', 'output', 2600);
+                await this.addLine('  <span style="color: var(--success);">[✓]</span> Exploit BLOCKED', 'output', 2800);
+                await this.addLine('  <span style="color: var(--success);">[✓]</span> SQL injection neutralized', 'output', 3000);
+                await this.addLine('  <span style="color: var(--success);">[✓]</span> Admin key no longer exposed', 'output', 3200);
+                await this.addLine('', 'output', 3400);
+                await this.addLine('[PHASE 5/5] COMPLETE — <span style="color: var(--success);">SECURED ✓</span>', 'output info', 3600);
+                await this.addLine('', 'output', 3800);
+                await this.addLine('╔══════════════════════════════════════════╗', 'output success', 4000);
+                await this.addLine('║  RED-TEAM RUN COMPLETE                    ║', 'output success', 4200);
+                await this.addLine('║  Target:  http://localhost:3000          ║', 'output success', 4400);
+                await this.addLine('║  Vulns:   1 Critical | 2 High            ║', 'output success', 4600);
+                await this.addLine('║  Patched: 1 PR #42 (merged)              ║', 'output success', 4800);
+                await this.addLine('║  Re-test: All exploits blocked ✓         ║', 'output success', 5000);
+                await this.addLine('║  Time:    87 seconds                     ║', 'output success', 5200);
+                await this.addLine('╚══════════════════════════════════════════╝', 'output success', 5400);
+
+                this.setPhase(5, 'completed');
+
+                // Update status
+                this.statusDot.className = 'status-dot active';
+                this.statusText.textContent = 'Run complete';
+                this.resultCard.style.display = 'block';
+                document.getElementById('startBtn').disabled = false;
+                this.isRunning = false;
+            },
+
+            handleCommand(cmd) {
+                if (!cmd.trim()) return;
+
+                this.addLine(`<span class="prompt">$</span> <span class="command">${cmd}</span>`, 'output', 0);
+                this.terminalInput.value = '';
+
+                const command = cmd.trim().toLowerCase();
+
+                if (command === 'help') {
+                    this.addLine('Available commands:', 'output info', 100);
+                    this.addLine('  start   - Begin the demo simulation', 'output', 200);
+                    this.addLine('  reset   - Reset the demo', 'output', 300);
+                    this.addLine('  status  - Show current status', 'output', 400);
+                    this.addLine('  clear   - Clear terminal', 'output', 500);
+                    this.addLine('  help    - Show this help message', 'output', 600);
+                } else if (command === 'start') {
+                    this.startDemo();
+                } else if (command === 'reset') {
+                    this.resetDemo();
+                } else if (command === 'status') {
+                    this.addLine(`Status: ${this.isRunning ? 'Running' : 'Idle'}`, 'output info', 100);
+                    this.addLine(`Current Phase: ${this.currentPhase}/5`, 'output', 200);
+                } else if (command === 'clear') {
+                    this.terminalOutput.innerHTML = '';
+                } else {
+                    this.addLine(`Command not found: ${cmd}`, 'output', 100);
+                    this.addLine("Type 'help' for available commands", 'output', 200);
+                }
+            }
+        };
+
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', () => {
+            DemoSimulation.init();
+        });
+    </script>
+</body>
+</html>

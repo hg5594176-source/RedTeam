@@ -1,0 +1,297 @@
+.demoPage {
+  min-height: 100vh;
+  padding: 6rem 2rem 4rem;
+  background: var(--bg, #0a0a0f);
+  color: var(--fg, #f0f0f5);
+}
+
+.demoMain {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.terminalContainer {
+  background: var(--card, #1a1a24);
+  border: 1px solid var(--border, #2a2a3a);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 600px;
+}
+
+.terminal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.terminalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.2rem;
+  background: var(--bg-subtle, #12121a);
+  border-bottom: 1px solid var(--border, #2a2a3a);
+}
+
+.terminalButtons {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.terminalBtn {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.red {
+  background: #ff5f56;
+}
+
+.yellow {
+  background: #ffbd2e;
+}
+
+.green {
+  background: #27ca40;
+}
+
+.terminalTitle {
+  flex: 1;
+  text-align: center;
+  color: var(--muted, #717190);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+}
+
+.headerActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btnPrimary {
+  background: var(--accent, #c9a866);
+  color: var(--bg, #0a0a0f);
+  border: none;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.btnSecondary {
+  background: transparent;
+  color: var(--fg, #f0f0f5);
+  border: 1px solid var(--border, #2a2a3a);
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.terminalBody {
+  flex: 1;
+  padding: 1.2rem;
+  overflow-y: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.terminalLine {
+  margin-bottom: 0.3rem;
+  white-space: pre-wrap;
+}
+
+.output {
+  color: var(--muted, #717190);
+}
+
+.info {
+  color: var(--fg, #f0f0f5);
+}
+
+.success {
+  color: var(--success, #22c55e);
+}
+
+.alert {
+  color: var(--critical, #ef4444);
+}
+
+.prompt {
+  color: var(--accent, #c9a866);
+}
+
+.terminalInputLine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.2rem;
+  background: var(--bg-subtle, #12121a);
+  border-top: 1px solid var(--border, #2a2a3a);
+}
+
+.terminalInput {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--fg, #f0f0f5);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+}
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.configCard {
+  background: var(--card, #1a1a24);
+  border: 1px solid var(--border, #2a2a3a);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.configCard h3 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted, #717190);
+  margin-bottom: 1rem;
+}
+
+.statusIndicator {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.statusDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.statusText {
+  color: var(--muted, #717190);
+  font-size: 0.85rem;
+}
+
+.phaseProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.phaseItem {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0;
+  color: var(--muted, #717190);
+  font-size: 0.85rem;
+}
+
+.phaseItem.active {
+  color: var(--fg, #f0f0f5);
+}
+
+.phaseItem.completed {
+  color: var(--success, #22c55e);
+}
+
+.phaseIcon {
+  width: 18px;
+  text-align: center;
+}
+
+.phaseIcon.active {
+  color: var(--accent, #c9a866);
+}
+
+.phaseIcon.completed {
+  color: var(--success, #22c55e);
+}
+
+.phaseIcon.pending {
+  color: var(--muted, #717190);
+}
+
+.vulnSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vulnItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem;
+  background: var(--bg-subtle, #12121a);
+  border-radius: 6px;
+}
+
+.vulnName {
+  font-size: 0.85rem;
+}
+
+.vulnSeverity {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}
+
+.critical {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--critical, #ef4444);
+}
+
+.high {
+  background: rgba(245, 166, 35, 0.2);
+  color: var(--warning, #f5a623);
+}
+
+.resultCard {
+  background: rgba(201, 168, 102, 0.1);
+  border: 1px solid var(--accent, #c9a866);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.resultCard h4 {
+  color: var(--accent, #c9a866);
+  font-size: 1.2rem;
+}
+
+.resultStatus {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--success, #22c55e);
+  margin: 0.5rem 0;
+}
+
+.resultCard p {
+  color: var(--muted, #717190);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 1024px) {
+  .demoMain {
+    grid-template-columns: 1fr;
+  }
+}

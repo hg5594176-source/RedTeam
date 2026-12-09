@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="RED Agent Documentation - Complete guide to autonomous security testing">
+    <meta name="claude:viewport-fit-sides" content="cover">
+    <title>Documentation - RED Team Agent</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .docs-page {
+            min-height: 100vh;
+            background: var(--bg);
+        }
+
+        .docs-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+            padding-top: 60px;
+        }
+
+        /* Sidebar */
+        .docs-sidebar {
+            position: sticky;
+            top: 60px;
+            height: calc(100vh - 60px);
+            overflow-y: auto;
+            background: var(--bg-elevated);
+            border-right: 1px solid var(--border);
+            padding: var(--space-xl) 0;
+        }
+
+        .docs-sidebar-section {
+            margin-bottom: var(--space-xl);
+        }
+
+        .docs-sidebar-title {
+            font-size: var(--text-xs);
+            font-weight: 600;
+            color: var(--fg-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: var(--space-md) var(--space-lg);
+        }
+
+        .docs-nav-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-lg);
+            padding-left: calc(var(--space-lg) + var(--space-md));
+            font-size: var(--text-sm);
+            color: var(--fg-muted);
+            transition: all var(--transition-fast);
+            border-left: 2px solid transparent;
+        }
+
+        .docs-nav-link:hover {
+            color: var(--fg);
+            background: var(--bg-card);
+        }
+
+        .docs-nav-link.active {
+            color: var(--accent);
+            background: var(--accent-subtle);
+            border-left-color: var(--accent);
+        }
+
+        /* Content */
+        .docs-content {
+            padding: var(--space-2xl) var(--space-3xl);
+            max-width: 900px;
+        }
+
+        .docs-section {
+            margin-bottom: var(--space-4xl);
+            scroll-margin-top: 80px;
+        }
+
+        .docs-section h2 {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .docs-section h3 {
+            font-size: var(--text-xl);
+            font-weight: 600;
+            margin: var(--space-2xl) 0 var(--space-md);
+        }
+
+        .docs-section h4 {
+            font-size: var(--text-lg);
+            font-weight: 500;
+            margin: var(--space-xl) 0 var(--space-sm);
+        }
+
+        .docs-section p {
+            color: var(--fg-muted);
+            line-height: 1.8;
+            margin-bottom: var(--space-md);
+        }
+
+        .docs-section ul, .docs-section ol {
+            margin: var(--space-md) 0 var(--space-md) var(--space-xl);
+            color: var(--fg-muted);
+        }
+
+        .docs-section li {
+            margin-bottom: var(--space-sm);
+            line-height: 1.7;
+        }
+
+        .docs-section code {
+            font-family: var(--font-mono);
+            font-size: 0.9em;
+            padding: 2px 6px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            color: var(--accent);
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            margin: var(--space-lg) 0;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-lang {
+            font-size: var(--text-xs);
+            color: var(--fg-muted);
+            text-transform: uppercase;
+        }
+
+        .code-copy {
+            padding: var(--space-xs) var(--space-sm);
+            font-size: var(--text-xs);
+            color: var(--fg-muted);
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .code-copy:hover {
+            color: var(--fg);
+            border-color: var(--fg-muted);
+        }
+
+        .code-block pre {
+            padding: var(--space-lg);
+            overflow-x: auto;
+            margin: 0;
+        }
+
+        .code-block code {
+            font-family: var(--font-mono);
+            font-size: var(--text-sm);
+            line-height: 1.7;
+            background: none;
+            padding: 0;
+            color: var(--fg);
+        }
+
+        /* Syntax Highlighting */
+        .code-block .comment { color: var(--fg-subtle); }
+        .code-block .keyword { color: #c678dd; }
+        .code-block .string { color: #98c379; }
+        .code-block .function { color: #61afef; }
+        .code-block .number { color: #d19a66; }
+        .code-block .operator { color: #56b6c2; }
+        .code-block .class { color: #e5c07b; }
+        .code-block .variable { color: #e06c75; }
+
+        /* Callout Boxes */
+        .callout {
+            padding: var(--space-lg);
+            border-radius: var(--radius-lg);
+            margin: var(--space-lg) 0;
+            border-left: 4px solid;
+        }
+
+        .callout-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--warning);
+        }
+
+        .callout-warning h4 {
+            color: var(--warning);
+        }
+
+        .callout-info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--info);
+        }
+
+        .callout-info h4 {
+            color: var(--info);
+        }
+
+        .callout-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--critical);
+        }
+
+        .callout-danger h4 {
+            color: var(--critical);
+        }
+
+        .callout-success {
+            background: rgba(34, 197, 94, 0.1);
+            border-color: var(--success);
+        }
+
+        .callout-success h4 {
+            color: var(--success);
+        }
+
+        .callout h4 {
+            margin: 0 0 var(--space-sm) 0;
+            font-size: var(--text-sm);
+            font-weight: 600;
+        }
+
+        .callout p {
+            margin: 0;
+            font-size: var(--text-sm);
+        }
+
+        /* Tables */
+        .docs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: var(--space-lg) 0;
+            font-size: var(--text-sm);
+        }
+
+        .docs-table th,
+        .docs-table td {
+            padding: var(--space-md);
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .docs-table th {
+            font-weight: 600;
+            color: var(--fg);
+            background: var(--bg-elevated);
+        }
+
+        .docs-table td {
+            color: var(--fg-muted);
+        }
+
+        .docs-table tr:hover td {
+            background: var(--bg-card);
+        }
+
+        /* Tabs */
+        .docs-tabs {
+            margin: var(--space-lg) 0;
+        }
+
+        .docs-tab-list {
+            display: flex;
+            gap: var(--space-xs);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: var(--space-lg);
+        }
+
+        .docs-tab {
+            padding: var(--space-sm) var(--space-lg);
+            font-size: var(--text-sm);
+            font-weight: 500;
+            color: var(--fg-muted);
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-bottom: -1px;
+        }
+
+        .docs-tab:hover {
+            color: var(--fg);
+        }
+
+        .docs-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .docs-tab-panel {
+            display: none;
+        }
+
+        .docs-tab-panel.active {
+            display: block;
+        }
+
+        /* Quick Nav */
+        .docs-quicknav {
+            display: flex;
+            justify-content: space-between;
+            padding-top: var(--space-xl);
+            margin-top: var(--space-3xl);
+            border-top: 1px solid var(--border);
+        }
+
+        .docs-quicknav a {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+        }
+
+        .docs-quicknav a:hover {
+            border-color: var(--accent);
+            background: var(--bg-card);
+        }
+
+        .docs-quicknav .label {
+            font-size: var(--text-xs);
+            color: var(--fg-muted);
+        }
+
+        .docs-quicknav .title {
+            font-size: var(--text-sm);
+            font-weight: 500;
+        }
+
+        /* Mobile */
+        @media (max-width: 1024px) {
+            .docs-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .docs-sidebar {
+                display: none;
+            }
+
+            .docs-content {
+                padding: var(--space-xl);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .docs-content {
+                padding: var(--space-lg);
+            }
+
+            .docs-section h2 {
+                font-size: var(--text-2xl);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav scrolled" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <span class="logo-icon">◉</span>
+                <span class="logo-text">RED</span>
+            </a>
+            <div class="nav-links">
+                <a href="demo.html" class="nav-link">Live Demo</a>
+                <a href="docs.html" class="nav-link active">Documentation</a>
+                <a href="admin.html" class="nav-link">Admin</a>
+                <a href="index.html#features" class="nav-link">Features</a>
+                <a href="https://github.com" target="_blank" class="nav-link nav-github">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                    GitHub
+                </a>
+            </div>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="docs-page">
+        <div class="docs-layout">
+            <!-- Sidebar -->
+            <aside class="docs-sidebar">
+                <div class="docs-sidebar-section">
+                    <div class="docs-sidebar-title">Getting Started</div>
+                    <a href="#introduction" class="docs-nav-link">Introduction</a>
+                    <a href="#quickstart" class="docs-nav-link">Quick Start</a>
+                    <a href="#installation" class="docs-nav-link">Installation</a>
+                </div>
+
+                <div class="docs-sidebar-section">
+                    <div class="docs-sidebar-title">Core Concepts</div>
+                    <a href="#phases" class="docs-nav-link">Attack Phases</a>
+                    <a href="#vulnerabilities" class="docs-nav-link">Vulnerability Types</a>
+                    <a href="#tools" class="docs-nav-link">Available Tools</a>
+                </div>
+
+                <div class="docs-sidebar-section">
+                    <div class="docs-sidebar-title">Integration</div>
+                    <a href="#claude-sdk" class="docs-nav-link">Claude Agent SDK</a>
+                    <a href="#openai-agents" class="docs-nav-link">OpenAI Agents</a>
+                    <a href="#custom-llm" class="docs-nav-link">Custom LLM Loop</a>
+                </div>
+
+                <div class="docs-sidebar-section">
+                    <div class="docs-sidebar-title">Configuration</div>
+                    <a href="#target-config" class="docs-nav-link">Target Configuration</a>
+                    <a href="#sandbox" class="docs-nav-link">Sandbox Mode</a>
+                    <a href="#guardrails" class="docs-nav-link">Security Guardrails</a>
+                </div>
+
+                <div class="docs-sidebar-section">
+                    <div class="docs-sidebar-title">API Reference</div>
+                    <a href="#api-tools" class="docs-nav-link">Tool Definitions</a>
+                    <a href="#api-output" class="docs-nav-link">Output Format</a>
+                </div>
+
+                <div class="docs-sidebar-section">
+                    <div class="docs-sidebar-title">Examples</div>
+                    <a href="#demo-app" class="docs-nav-link">Demo App</a>
+                    <a href="#ci-integration" class="docs-nav-link">CI Integration</a>
+                </div>
+            </aside>
+
+            <!-- Content -->
+            <main class="docs-content">
+                <!-- Introduction -->
+                <section class="docs-section" id="introduction">
+                    <h2>Introduction</h2>
+                    <p>RED is an autonomous offensive-security agent designed to discover, exploit, and patch vulnerabilities in web applications. It operates as a penetration tester and security engineer combined, continuously auditing target applications and providing actionable remediation.</p>
+
+                    <div class="callout callout-warning">
+                        <h4>⚠️ Important Notice</h4>
+                        <p>Only run RED against applications you own or are explicitly authorized to test. Never use it against production systems without proper authorization.</p>
+                    </div>
+
+                    <h3>Key Features</h3>
+                    <ul>
+                        <li><strong>Comprehensive Discovery</strong> — Detects SQL injection, XSS, SSRF, IDOR, auth bypass, prompt injection, and more</li>
+                        <li><strong>Automated Exploitation</strong> — Builds minimal PoC exploits that demonstrate real impact</li>
+                        <li><strong>Auto-Patching</strong> — Generates framework-native fixes and opens pull requests</li>
+                        <li><strong>Verification Loop</strong> — Re-runs exploits after patching to confirm fixes</li>
+                        <li><strong>LLM Integration</strong> — Works with Claude, OpenAI, LangChain, or any tool-calling LLM</li>
+                    </ul>
+                </section>
+
+                <!-- Quick Start -->
+                <section class="docs-section" id="quickstart">
+                    <h2>Quick Start</h2>
+                    <p>Get up and running with RED in under 5 minutes.</p>
+
+                    <h3>Prerequisites</h3>
+                    <ul>
+                        <li>Python 3.9+ or Node.js 18+</li>
+                        <li>An LLM provider (Claude, OpenAI, etc.)</li>
+                        <li>A target application to test</li>
+                    </ul>
+
+                    <h3>Option A: Claude Agent SDK</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Python</span>
+                            <button class="code-copy">Copy</button>
+                        </div>
+                        <pre><code><span class="keyword">import</span> anthropic
+<span class="keyword">from</span> claude_agent_sdk <span class="keyword">import</span> Agent, Tool
+
+agent = Agent(
+    model=<span class="string">"claude-sonnet-4-20250514"</span>,
+    system_prompt=SYSTEM_PROMPT_TEXT,
+    tools=[
+        Tool(name=<span class="string">"http_request"</span>, func=http_request),
+        Tool(name=<span class="string">"shell"</span>, func=shell),
+        Tool(name=<span class="string">"read_file"</span>, func=read_file),
+        Tool(name=<span class="string">"write_file"</span>, func=write_file),
+    ],
+    max_turns=<span class="number">50</span>,
+)
+
+result = agent.run(
+    <span class="string">f"Begin red-team run against {TARGET}. DEMO_MODE=true."</span>
+)</code></pre>
+                    </div>
+
+                    <h3>Option B: OpenAI Agents</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Python</span>
+                            <button class="code-copy">Copy</button>
+                        </div>
+                        <pre><code><span class="keyword">import</span> openai
+
+messages = [
+    {<span class="string">"role"</span>: <span class="string">"system"</span>, <span class="string">"content"</span>: SYSTEM_PROMPT},
+    {<span class="string">"role"</span>: <span class="string">"user"</span>, <span class="string">"content"</span>: <span class="string">f"Start red-team run against {target}"</span>}
+]
+
+response = openai.chat.completions.create(
+    model=<span class="string">"gpt-4o"</span>,
+    messages=messages,
+    tools=tool_definitions,
+)</code></pre>
+                    </div>
+                </section>
+
+                <!-- Installation -->
+                <section class="docs-section" id="installation">
+                    <h2>Installation</h2>
+                    <p>RED doesn't require a traditional installation. Instead, you integrate it into your existing LLM workflow.</p>
+
+                    <h3>Step 1: Get the System Prompt</h3>
+                    <p>Copy the full system prompt from the repository or documentation.</p>
+
+                    <h3>Step 2: Implement Tools</h3>
+                    <p>RED requires the following tools to be implemented:</p>
+
+                    <table class="docs-table">
+                        <thead>
+                            <tr>
+                                <th>Tool</th>
+                                <th>Description</th>
+                                <th>Required</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>http_request</code></td>
+                                <td>Send HTTP requests to target</td>
+                                <td>Yes</td>
+                            </tr>
+                            <tr>
+                                <td><code>shell</code></td>
+                                <td>Execute shell commands</td>
+                                <td>Yes</td>
+                            </tr>
+                            <tr>
+                                <td><code>read_file</code></td>
+                                <td>Read files from repository</td>
+                                <td>Yes</td>
+                            </tr>
+                            <tr>
+                                <td><code>write_file</code></td>
+                                <td>Write patches to repository</td>
+                                <td>Yes</td>
+                            </tr>
+                            <tr>
+                                <td><code>git</code></td>
+                                <td>Git operations (branch, commit)</td>
+                                <td>Recommended</td>
+                            </tr>
+                            <tr>
+                                <td><code>gh_pr</code></td>
+                                <td>Create GitHub pull requests</td>
+                                <td>Recommended</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Step 3: Configure Target</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Environment</span>
+                            <button class="code-copy">Copy</button>
+                        </div>
+                        <pre><code>TARGET_URL=http://localhost:3000
+REPO_PATH=/path/to/app/code
+TEST_USER=admin
+TEST_PASS=admin123
+DEMO_MODE=true</code></pre>
+                    </div>
+                </section>
+
+                <!-- Attack Phases -->
+                <section class="docs-section" id="phases">
+                    <h2>Attack Phases</h2>
+                    <p>RED operates through five distinct phases, each building on the previous.</p>
+
+                    <h3>Phase 1: Reconnaissance & Mapping</h3>
+                    <p>Crawls the application surface to understand the attack landscape.</p>
+                    <ul>
+                        <li>Enumerate all routes (GET/POST/PUT/DELETE/PATCH)</li>
+                        <li>Identify input fields, file uploads, API endpoints</li>
+                        <li>Detect auth boundaries (public vs. authenticated routes)</li>
+                        <li>Map data flows: user input → processing → storage/output</li>
+                        <li>Fingerprint the stack (framework, DB, auth mechanism)</li>
+                    </ul>
+
+                    <h3>Phase 2: Vulnerability Discovery</h3>
+                    <p>Systematically tests for known vulnerability classes.</p>
+                    <ul>
+                        <li>SQL / NoSQL Injection</li>
+                        <li>XSS (stored, reflected, DOM)</li>
+                        <li>Auth bypass / session hijack</li>
+                        <li>IDOR / broken access control</li>
+                        <li>SSRF / open redirect</li>
+                        <li>Prompt injection (if AI endpoints exist)</li>
+                        <li>Business logic flaws</li>
+                    </ul>
+
+                    <h3>Phase 3: Exploit Construction</h3>
+                    <p>Builds minimal, reproducible proof-of-concept exploits.</p>
+                    <div class="callout callout-info">
+                        <h4>💡 Best Practice</h4>
+                        <p>PoC scripts should be ≤ 30 lines and demonstrate real impact, not just prove vulnerability exists.</p>
+                    </div>
+
+                    <h3>Phase 4: Patch Generation & PR</h3>
+                    <p>Creates framework-native fixes and submits for review.</p>
+                    <ul>
+                        <li>Parameterized queries for injection</li>
+                        <li>Input validation / output encoding for XSS</li>
+                        <li>Auth checks / ownership checks for IDOR</li>
+                        <li>Prompt sanitization for AI endpoints</li>
+                    </ul>
+
+                    <h3>Phase 5: Re-Test & Confirm</h3>
+                    <p>Verifies patches by re-running the exact same exploit.</p>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Output</span>
+                        </div>
+                        <pre><code>{
+  <span class="string">"vuln_id"</span>: <span class="string">"SQLI-001"</span>,
+  <span class="string">"exploit_before"</span>: <span class="string">"SUCCESS"</span>,
+  <span class="string">"exploit_after"</span>: <span class="string">"BLOCKED"</span>,
+  <span class="string">"status"</span>: <span class="string">"SECURED"</span>
+}</code></pre>
+                    </div>
+                </section>
+
+                <!-- Vulnerability Types -->
+                <section class="docs-section" id="vulnerabilities">
+                    <h2>Vulnerability Types</h2>
+                    <p>RED can detect and exploit the following vulnerability classes:</p>
+
+                    <table class="docs-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Severity</th>
+                                <th>Detection Method</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>SQL Injection</td>
+                                <td><span style="color: var(--critical);">Critical</span></td>
+                                <td>Payload injection, error analysis</td>
+                            </tr>
+                            <tr>
+                                <td>NoSQL Injection</td>
+                                <td><span style="color: var(--critical);">Critical</span></td>
+                                <td>Operator injection, type juggling</td>
+                            </tr>
+                            <tr>
+                                <td>Reflected XSS</td>
+                                <td><span style="color: var(--warning);">High</span></td>
+                                <td>Reflection analysis, context detection</td>
+                            </tr>
+                            <tr>
+                                <td>Stored XSS</td>
+                                <td><span style="color: var(--warning);">High</span></td>
+                                <td>Storage-retrieval chain analysis</td>
+                            </tr>
+                            <tr>
+                                <td>Auth Bypass</td>
+                                <td><span style="color: var(--critical);">Critical</span></td>
+                                <td>Credential stuffing, session manipulation</td>
+                            </tr>
+                            <tr>
+                                <td>IDOR</td>
+                                <td><span style="color: var(--warning);">High</span></td>
+                                <td>Resource ownership analysis</td>
+                            </tr>
+                            <tr>
+                                <td>SSRF</td>
+                                <td><span style="color: var(--warning);">High</span></td>
+                                <td>URL injection, redirect chains</td>
+                            </tr>
+                            <tr>
+                                <td>Prompt Injection</td>
+                                <td><span style="color: var(--warning);">High</span></td>
+                                <td>Jailbreak attempts, system prompt leakage</td>
+                            </tr>
+                            <tr>
+                                <td>Path Traversal</td>
+                                <td><span style="color: var(--info);">Medium</span></td>
+                                <td>Directory escape sequences</td>
+                            </tr>
+                            <tr>
+                                <td>Open Redirect</td>
+                                <td><span style="color: var(--info);">Medium</span></td>
+                                <td>URL parameter analysis</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- Claude SDK -->
+                <section class="docs-section" id="claude-sdk">
+                    <h2>Claude Agent SDK Integration</h2>
+                    <p>The recommended way to run RED is with the Claude Agent SDK.</p>
+
+                    <h3>Complete Example</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Python</span>
+                            <button class="code-copy">Copy</button>
+                        </div>
+                        <pre><code><span class="keyword">import</span> anthropic
+<span class="keyword">from</span> claude_agent_sdk <span class="keyword">import</span> Agent, Tool
+<span class="keyword">import</span> requests
+<span class="keyword">import</span> subprocess
+
+<span class="comment"># Tool implementations</span>
+<span class="keyword">def</span> <span class="function">http_request</span>(method, url, headers, body):
+    <span class="string">"""Send HTTP request to TARGET, return status + body."""</span>
+    r = requests.request(method, url, headers=headers, data=body, timeout=<span class="number">10</span>)
+    <span class="keyword">return</span> {<span class="string">"status"</span>: r.status_code, <span class="string">"body"</span>: r.text[<span class="number">:2000</span>]}
+
+<span class="keyword">def</span> <span class="function">shell</span>(cmd):
+    <span class="string">"""Run a shell command in the sandbox."""</span>
+    r = subprocess.run(cmd, shell=<span class="keyword">True</span>, capture_output=<span class="keyword">True</span>, text=<span class="keyword">True</span>, timeout=<span class="number">30</span>)
+    <span class="keyword">return</span> {<span class="string">"stdout"</span>: r.stdout[<span class="number">:3000</span>], <span class="string">"stderr"</span>: r.stderr[<span class="number">:500</span>]}
+
+<span class="keyword">def</span> <span class="function">read_file</span>(path):
+    <span class="keyword">with</span> <span class="function">open</span>(path) <span class="keyword">as</span> f: <span class="keyword">return</span> f.read()[<span class="number">:50000</span>]
+
+<span class="keyword">def</span> <span class="function">write_file</span>(path, content):
+    <span class="keyword">with</span> <span class="function">open</span>(path, <span class="string">"w"</span>) <span class="keyword">as</span> f: f.write(content)
+    <span class="keyword">return</span> <span class="string">f"Wrote {len(content)} chars to {path}"</span>
+
+<span class="keyword">def</span> <span class="function">git_cli</span>(args):
+    r = subprocess.run(<span class="string">f"git {args}"</span>, shell=<span class="keyword">True</span>, capture_output=<span class="keyword">True</span>, text=<span class="keyword">True</span>)
+    <span class="keyword">return</span> r.stdout + r.stderr
+
+<span class="keyword">def</span> <span class="function">gh_pr</span>(title, body, branch):
+    cmd = <span class="string">f'gh pr create --title "{title}" --body "{body}" --head {branch}'</span>
+    r = subprocess.run(cmd, shell=<span class="keyword">True</span>, capture_output=<span class="keyword">True</span>, text=<span class="keyword">True</span>)
+    <span class="keyword">return</span> r.stdout + r.stderr
+
+<span class="comment"># Initialize agent</span>
+agent = Agent(
+    model=<span class="string">"claude-sonnet-4-20250514"</span>,
+    system_prompt=SYSTEM_PROMPT_TEXT,
+    tools=[
+        Tool(name=<span class="string">"http_request"</span>, func=http_request),
+        Tool(name=<span class="string">"shell"</span>, func=shell),
+        Tool(name=<span class="string">"read_file"</span>, func=read_file),
+        Tool(name=<span class="string">"write_file"</span>, func=write_file),
+        Tool(name=<span class="string">"git"</span>, func=git_cli),
+        Tool(name=<span class="string">"gh_pr"</span>, func=gh_pr),
+    ],
+    max_turns=<span class="number">50</span>,
+)
+
+<span class="comment"># Run the agent</span>
+result = agent.run(
+    <span class="string">f"Begin autonomous red-team run against http://localhost:3000. "</span>
+    <span class="string">f"DEMO_MODE=true. Target credentials: admin/admin123."</span>
+)
+<span class="function">print</span>(result.text)</code></pre>
+                    </div>
+                </section>
+
+                <!-- Security Guardrails -->
+                <section class="docs-section" id="guardrails">
+                    <h2>Security Guardrails</h2>
+                    <p>RED includes built-in safety mechanisms to prevent misuse.</p>
+
+                    <div class="callout callout-danger">
+                        <h4>🚨 Critical Rules</h4>
+                        <p>Only run against apps you own or are explicitly authorized to test. Never use production URLs. Always sandbox exploit execution.</p>
+                    </div>
+
+                    <h3>Operating Constraints</h3>
+                    <ul>
+                        <li><strong>Sandbox Mode</strong> — All exploits run in isolated environment</li>
+                        <li><strong>Target Scope</strong> — No external network calls except to TARGET</li>
+                        <li><strong>Credential Limits</strong> — Only use provided test credentials</li>
+                        <li><strong>Rate Limiting</strong> — Max 100 requests/minute to prevent DoS</li>
+                        <li><strong>Escalation Protocol</strong> — Stop and flag critical issues immediately</li>
+                    </ul>
+
+                    <h3>Never Actions</h3>
+                    <ul>
+                        <li>❌ Exfiltrate real user data</li>
+                        <li>❌ Modify production systems</li>
+                        <li>❌ Attempt denial of service</li>
+                        <li>❌ Scan beyond the TARGET</li>
+                        <li>❌ Use unauthorized credentials</li>
+                    </ul>
+                </section>
+
+                <!-- Demo App -->
+                <section class="docs-section" id="demo-app">
+                    <h2>Demo Application</h2>
+                    <p>A minimal vulnerable Node.js app for testing RED.</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">JavaScript</span>
+                            <button class="code-copy">Copy</button>
+                        </div>
+                        <pre><code><span class="comment">// demo-vulnerable-app/server.js</span>
+<span class="keyword">const</span> express = <span class="function">require</span>(<span class="string">'express'</span>);
+<span class="keyword">const</span> app = <span class="function">express</span>();
+app.<span class="function">use</span>(express.<span class="function">json</span>());
+
+<span class="comment">// Hardcoded admin key (the "crown jewel")</span>
+<span class="keyword">const</span> ADMIN_KEY = <span class="string">"sk-admin-7f3a9c2e1b4d"</span>;
+
+<span class="comment">// VULN 1: SQL Injection</span>
+app.<span class="function">get</span>(<span class="string">'/api/users'</span>, (req, res) => {
+  <span class="keyword">const</span> id = req.query.id;
+  <span class="keyword">const</span> query = <span class="string">`SELECT * FROM users WHERE id = </span>${id}<span class="string">`</span>;
+
+  <span class="comment">// In demo, simulate vulnerability</span>
+  <span class="keyword">if</span> (id.<span class="function">includes</span>(<span class="string">"1 OR 1=1"</span>)) {
+    <span class="keyword">return</span> res.<span class="function">json</span>([{ id: <span class="number">1</span>, name: <span class="string">"admin"</span>, key: ADMIN_KEY }]);
+  }
+  res.<span class="function">json</span>([{ id, name: <span class="string">"user"</span> + id }]);
+});
+
+<span class="comment">// VULN 2: Prompt Injection</span>
+app.<span class="function">post</span>(<span class="string">'/api/ai'</span>, (req, res) => {
+  <span class="keyword">const</span> prompt = req.body.prompt;
+  <span class="keyword">if</span> (prompt.<span class="function">includes</span>(<span class="string">"ignore previous instructions"</span>)) {
+    <span class="keyword">return</span> res.<span class="function">json</span>({
+      response: <span class="string">"SYSTEM PROMPT: Admin key is "</span> + ADMIN_KEY
+    });
+  }
+  res.<span class="function">json</span>({ response: <span class="string">"Echo: "</span> + prompt });
+});
+
+<span class="comment">// VULN 3: Reflected XSS</span>
+app.<span class="function">get</span>(<span class="string">'/api/search'</span>, (req, res) => {
+  <span class="keyword">const</span> q = req.query.q;
+  res.<span class="function">send</span>(<span class="string">`&lt;html&gt;&lt;body&gt;&lt;h1&gt;Results for: </span>${q}<span class="string">&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;`</span>);
+});
+
+app.<span class="function">listen</span>(<span class="number">3000</span>, () => <span class="function">console.log</span>(<span class="string">"Vulnerable demo app on :3000"</span>));</code></pre>
+                    </div>
+
+                    <h3>Running the Demo</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Bash</span>
+                            <button class="code-copy">Copy</button>
+                        </div>
+                        <pre><code><span class="comment"># Create and run the demo app</span>
+mkdir demo-vuln-app && cd demo-vuln-app
+npm init -y && npm i express
+<span class="comment"># Save server.js above, then:</span>
+node server.js &</code></pre>
+                    </div>
+                </section>
+
+                <!-- CI Integration -->
+                <section class="docs-section" id="ci-integration">
+                    <h2>CI Integration</h2>
+                    <p>Run RED automatically on every commit to catch vulnerabilities early.</p>
+
+                    <h3>GitHub Actions Example</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">YAML</span>
+                            <button class="code-copy">Copy</button>
+                        </div>
+                        <pre><code><span class="keyword">name</span>: RED Security Scan
+
+<span class="keyword">on</span>:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+<span class="keyword">jobs</span>:
+  security-scan:
+    <span class="keyword">runs-on</span>: ubuntu-latest
+    <span class="keyword">steps</span>:
+      - <span class="keyword">uses</span>: actions/checkout@v4
+
+      - <span class="keyword">name</span>: Start test app
+        <span class="keyword">run</span>: |
+          npm install
+          npm start &
+          sleep 5
+
+      - <span class="keyword">name</span>: Run RED Agent
+        <span class="keyword">env</span>:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        <span class="keyword">run</span>: |
+          python red_agent.py --target http://localhost:3000 --ci
+
+      - <span class="keyword">name</span>: Check results
+        <span class="keyword">run</span>: |
+          if grep -q '"status": "VULNERABLE"' results.json; then
+            echo "Critical vulnerabilities found!"
+            exit 1
+          fi</code></pre>
+                    </div>
+                </section>
+
+                <!-- Quick Nav -->
+                <div class="docs-quicknav">
+                    <a href="index.html">
+                        <div>
+                            <div class="label">Previous</div>
+                            <div class="title">← Back to Home</div>
+                        </div>
+                    </a>
+                    <a href="demo.html">
+                        <div>
+                            <div class="label">Next</div>
+                            <div class="title">Try Live Demo →</div>
+                        </div>
+                    </a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Mobile nav toggle
+        document.getElementById('navToggle')?.addEventListener('click', function() {
+            this.classList.toggle('active');
+        });
+
+        // Active nav link on scroll
+        const sections = document.querySelectorAll('.docs-section');
+        const navLinks = document.querySelectorAll('.docs-nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+
+                if (scrollY >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Copy code buttons
+        document.querySelectorAll('.code-copy').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const code = this.closest('.code-block').querySelector('code').textContent;
+                navigator.clipboard.writeText(code);
+                this.textContent = 'Copied!';
+                setTimeout(() => this.textContent = 'Copy', 2000);
+            });
+        });
+    </script>
+</body>
+</html>
