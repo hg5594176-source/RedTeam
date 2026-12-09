@@ -57,7 +57,7 @@ app.post('/api/auth/login', (req, res) => {
   res.status(401).json({ error: 'Invalid username or password' });
 });
 
-app.post('/api/agent/scan', requireAdmin, async (req, res) => {
+app.post('/api/agent/scan', async (req, res) => {
   const { targetUrl } = req.body || {};
   if (!targetUrl) return res.status(400).json({ error: 'targetUrl is required' });
   if (!GROQ_API_KEY) return res.status(500).json({ error: 'GROQ_API_KEY not set in backend/.env' });
