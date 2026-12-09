@@ -2,9 +2,6 @@
 
 A fully functional, deployable autonomous offensive security agent website combining static content with real-time vulnerability testing features.
 
-## 🌐 Live URL
-https://redteam-agent.vercel.app
-
 ## 📋 Overview
 RED Team Agent is a web application that demonstrates autonomous offensive security capabilities, including vulnerability discovery, exploit generation, auto-patching, and verification loops. The site combines static documentation with an interactive live demo featuring real-time WebSocket streaming of attack phases.
 
